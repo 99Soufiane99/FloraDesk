@@ -7,15 +7,16 @@
     <link rel="stylesheet" href="./src/style.css">
     <title>Dashboard</title>
 </head>
-<body class="text-gray-800">
-    <main class="max-w-5xl mx-auto p-4 sm:p-6">
+<body>
+    <main class="sm:p-6">
         <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5">
             <div>
                 <h1 class="text-2xl font-bold text-green-700">FloraDesk</h1>
             </div>
             <span class="text-sm text-gray-500">TAbleau de bord</span>
         </header>
-        <section class="flex flex-wrap gap-4 mb-6">
+        <div class="flex">
+              <section class="flex-1 flex-col sm:flex:flex-col gap-4 mb-6">
             <div class="flex-1 min-w-40 bg-gray-200 p-5 rounded-lg">
                 <p class="text-sm text-gray-500">References</p>
                 <h2 class="text-2xl font-bold mt-2">20</h2>
@@ -29,9 +30,9 @@
                 <h2 class="text-2xl font-bold mt-2">10000 DH</h2>
             </div>
         </section>
-        <section  class="bg-gray-200 p-5 rounded-lg mb-6">
+                <section  class="bg-gray-200 p-5 rounded-lg mb-6">
             <h2 class="font-bold text-lg mb-4">Meteo de la pepiniere</h2>
-            <div class="flex">
+            <div class="flex gap-5">
                 <div class="flex flex-col sm:flex-row sm:items-center gap-4">
                     <input type="text" placeholder="ville..."  class="border border-gray-800 rounded-md p-2 w-full sm:min-w-40">
                 </div>
@@ -43,16 +44,18 @@
                 
             </div>
         </section>
+        </div>
+
         <section>
             <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-5">
                 <h2 class="text-xl font-bold">Inventaire des plantes</h2>
                 <button class="bg-green-700 text-white p-3 rounded-md">ajouter une plante</button>
             </div>
             <!--serch-->
-            <div class="flex">
-                <input type="search" placeholder="chercher une plante..." class="border border-gray-800 rounded-md p-2 w-full sm:min-w-40">
+            <div class="flex p-5">
+                <input type="search" placeholder="chercher une plante..." class="flex-1 border border-gray-800 rounded-md p-2 w-full sm:min-w-40">
                 <section>
-                    <select>
+                    <select class="flex-1 border border-gray-300 rounded-md p-3 m-3 bg-white">
                         <option>categoris</option>
                         <option>categori 1</option>
                         <option>categori 2</option>
@@ -60,25 +63,34 @@
                         <option>categori 4</option>
                     </select>
                     
+                    <select class="flex-1 border border-gray-300 rounded-md p-3 bg-white">
+                        <option>Tri multi-critères</option>
+                        <option>categori 1</option>
+                        <option>categori 2</option>
+                        <option>categori 3</option>
+                        <option>categori 4</option>
+                    </select>
                     
                 </section>
             </div>
             <!--div plants-->
-            <div>
+            <div class="flex flex-wrap gap-4">
                 <!--plant 1-->
-                <article>
-                    <img src="">
+                <article class="flex-1 max-w-70 bg-gray-200 p-5 rounded-lg">
+                    <span class="text-red-800 p-3 rounded-lg">stock critique</span>
+                    <img src="https://images.unsplash.com/photo-1515586000433-45406d8e6662?auto=format&fit=crop&w=600&q=80" class="max-w-60 max-h-80 object-cover p-3 rounded-lg">
                     <div>
-                        <3>plant 1</3>
-                        <p>scientificname</p>
-                        <p>quantity</p>
-                        <p>prix</p>
+                        <h3 class="font-bold text-lg">plant 1</h3>
+                        <p class="text-sm text-gray-500 mb-3">scientificname</p>
+                        <p class="text-sm mb-2">quantity</p>
+                        <p class="text-sm mb-3">prix</p>
                     </div>
-                    <div>
-                        <button>modifier</button>
-                        <button>suprimer</button>
+                    <div class="flex gap-2">
+                        <button class="flex-1 bg-green-100 text-green-700 py-2 rounded-md">modifier</button>
+                        <button class="flex-1 bg-red-100 text-green-700 py-2 rounded-md">suprimer</button>
                     </div>
                 </article>
+                
             </div>
         </section>
     </main>
