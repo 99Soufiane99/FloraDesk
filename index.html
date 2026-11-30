@@ -7,49 +7,50 @@
     <link rel="stylesheet" href="./src/style.css">
     <title>Dashboard</title>
 </head>
-<body>
-    <main>
-        <header>
+<body class="text-gray-800">
+    <main class="max-w-5xl mx-auto p-4 sm:p-6">
+        <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5">
             <div>
                 <h1 class="text-2xl font-bold text-green-700">FloraDesk</h1>
             </div>
             <span class="text-sm text-gray-500">TAbleau de bord</span>
         </header>
-        <section class="flex justify-between border p-5">
-            <div class="border bg-green-500">
-                <p>References</p>
-                <h2>20</h2>
+        <section class="flex flex-wrap gap-4 mb-6">
+            <div class="flex-1 min-w-40 bg-gray-200 p-5 rounded-lg">
+                <p class="text-sm text-gray-500">References</p>
+                <h2 class="text-2xl font-bold mt-2">20</h2>
             </div>
-            <div class="border bg-green-500">
-                <p>Quantite totale</p>
-                <h2>100</h2>
+            <div class="flex-1 min-w-40 bg-gray-200 p-5 rounded-lg">
+                <p class="text-sm text-gray-500">Quantite totale</p>
+                <h2 class="text-2xl font-bold mt-2">100</h2>
             </div>
-            <div class="border bg-green-500">
-                <p>Valeur du stock</p>
-                <h2>10000 DH</h2>
+            <div class="flex-1 min-w-40 bg-gray-200 p-5 rounded-lg">
+                <p class="text-sm text-gray-500">Valeur du stock</p>
+                <h2 class="text-2xl font-bold mt-2">10000 DH</h2>
             </div>
         </section>
-        <section class="border">
-            <h2>Meteo de la pepiniere</h2>
+        <section  class="bg-gray-200 p-5 rounded-lg mb-6">
+            <h2 class="font-bold text-lg mb-4">Meteo de la pepiniere</h2>
             <div class="flex">
-                <div>
-                    <input type="text" placeholder="ville...">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                    <input type="text" placeholder="ville..."  class="border border-gray-800 rounded-md p-2 w-full sm:min-w-40">
                 </div>
-                <button>chercher</button>
+                <button  class="bg-green-700 text-white px-4 rounded-md">chercher</button>
             </div>
-            <div>
+            <div class="flex flex-wrap gap-5 text-sm">
                 <p>ville : casablanca</p>
                 <p>Temperature : 24 C</p>
                 
             </div>
         </section>
         <section>
-            <div>
-                <h2>Inventaire des plantes</h2>
-                <button>ajouter une plante</button>
+            <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-5">
+                <h2 class="text-xl font-bold">Inventaire des plantes</h2>
+                <button class="bg-green-700 text-white p-3 rounded-md">ajouter une plante</button>
             </div>
+            <!--serch-->
             <div class="flex">
-                <input type="search" placeholder="chercher une plante...">
+                <input type="search" placeholder="chercher une plante..." class="border border-gray-800 rounded-md p-2 w-full sm:min-w-40">
                 <section>
                     <select>
                         <option>categoris</option>
