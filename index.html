@@ -59,9 +59,12 @@
                     </button>
 
                 </div>
-                <div class="flex flex-wrap gap-5 text-sm">
-                    <p>Ville : Casablanca</p>
-                    <p>Temperature : 24 C</p>
+                
+                <div class="mt-3 flex-wrap gap-x-5 gap-y-2 text-sm" data-weather-details>
+                    <p data-ville="">Ville : </p>
+                    <p>Température : </p>
+                    <p>Vent : </p>
+                    <p>Précipitations : </p>
                 </div>
             </section>
         </div>
@@ -74,21 +77,24 @@
             <!--search-->
             <div class="flex flex-col sm:flex-row flex-wrap gap-3 mb-5">
                 <input type="search" placeholder="chercher une plante..."  class="flex-1 min-w-0 border rounded-md p-2">
-                    <select class=" border border-gray-300 rounded-md p-3 bg-white">
-                        <option>categoris</option>
-                        <option>categori 1</option>
-                        <option>categori 2</option>
-                        <option>categori 3</option>
-                        <option>categori 4</option>
-                    </select>
+                    <select id="category-filter" class="rounded-md border bg-white p-3">
+                    <option value="all">Toutes les catégories</option>
+                    <option value="Aromatique">Aromatique</option>
+                    <option value="Plante d'intérieur">Plante d'intérieur</option>
+                    <option value="Arbre fruitier">Arbre fruitier</option>
+                    <option value="Succulente">Succulente</option>
+                    <option value="Ornementale">Ornementale</option>
+                </select>
                     
-                    <select class=" border border-gray-300 rounded-md p-3 bg-white">
-                        <option>Tri multi-critères</option>
-                        <option>categori 1</option>
-                        <option>categori 2</option>
-                        <option>categori 3</option>
-                        <option>categori 4</option>
-                    </select>
+                    <select id="plant-sort" class="rounded-md border bg-white p-3">
+                    <option value="default">Tri par défaut</option>
+                    <option value="name-asc">Nom (A-Z)</option>
+                    <option value="name-desc">Nom (Z-A)</option>
+                    <option value="price-asc">Prix croissant</option>
+                    <option value="price-desc">Prix décroissant</option>
+                    <option value="quantity-asc">Quantité croissante</option>
+                    <option value="quantity-desc">Quantité décroissante</option>
+                </select>
                     
                 
             </div>
@@ -141,28 +147,39 @@
             </div>
         </section>
     </main>
-    <!--modal-->
-    <div class="flex fixed inset-0 bg-black/40 items-center justify-center p-4">
+    <!--modal ajouter-->
+    <div class="hidden flex fixed inset-0 bg-black/40 items-center justify-center p-4">
 
     <div class="bg-white w-full max-w-md rounded-lg p-5 items-center">
 
         <h2 class="text-xl font-semibold mb-4">Ajouter une plante</h2>
 
-        <form class="flex flex-col gap-2 ">
+        <form class=" flex flex-col gap-2 ">
 
-    <label for="name">Nom de la plante</label>
+    <label >Nom de la plante</label>
     <input type="text" name="name" class="border rounded p-2">
 
-    <label for="scientificName">Nom scientifique</label>
+    <label >Nom scientifique</label>
     <input type="text" name="scientificName" class="border rounded p-2">
 
-    <label for="category">Catégorie</label>
-    <input type="text" name="category" class="border rounded p-2">
+    <label >Catégorie</label>
+        <select id="category-filter" class="rounded-md border bg-white p-3">
+            <option value="all">Toutes les catégories</option>
+            <option value="Aromatique">Aromatique</option>
+            <option value="Plante d'intérieur">Plante d'intérieur</option>
+            <option value="Arbre fruitier">Arbre fruitier</option>
+            <option value="Succulente">Succulente</option>
+            <option value="Ornementale">Ornementale</option>
+        </select>
+    <label >watering</label>
+    <input type="text" name="watering" class="border rounded p-2">
 
-    <label for="quantity">Quantité</label>
+    <label>exposition</label>
+    <input type="text" name="exposition" class="border rounded p-2">
+    <label >Quantité</label>
     <input type="number" name="quantity" class="border rounded p-2">
 
-    <label for="price">Prix</label>
+    <label >Prix</label>
     <input type="number" name="price" class="border rounded p-2">
 
     <div class="flex justify-end gap-2 mt-3">
@@ -175,5 +192,7 @@
 
     </div>
 </div>
+
+<!--modal modifier-->
 </body>
 </html>
