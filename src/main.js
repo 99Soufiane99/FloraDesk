@@ -13,6 +13,17 @@ const plants = await getdatajson()
 
 
 // functions
+
+function afichierstatistique(data){
+    let stockvalue = data.reduce((total, data)=>{
+        return total += (data.quantity * data.price)
+    },0)
+    let contitytotal = data.reduce((total, data)=>{
+        return total += data.quantity
+    },0)
+    valutotalstock.textContent = `${stockvalue} DH`
+    quantitytotal.textContent = `${contitytotal}`
+}
 function cartplant(data){
     const articleplant = document.createElement("article")
     articleplant.className = "flex-1 min-w-60 max-w-70 bg-gray-200 p-5 rounded-lg"
@@ -36,7 +47,7 @@ function cartplant(data){
     quantity.className = "text-sm mb-2"
     quantity.textContent = `Quantity : ${data.quantity}`
     const prixplant = document.createElement("p")
-    prixplant.className = "text-sm mb-3"
+    prixplant.className = "text-sm mb-2"
     prixplant.textContent = `Prix : ${data.price} DH`
     const divbutton = document.createElement("div")
     divbutton.className = "flex flex-wrap gap-2"
@@ -70,5 +81,5 @@ async function getdatajson(){
 
 // functions
 afichierplant(plants)
-console.log(plants)
+console.log(afichierstatistique(plants))
 
