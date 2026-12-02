@@ -218,6 +218,37 @@ function filtercategories(event){
 }
 
 
+function trierPlants(event) {
+
+let choix = event.target.value;
+let plantsTries = [...plants];
+if (choix === "name-asc") {
+    plantsTries.sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+else if (choix === "name-desc") {
+        plantsTries.sort((a, b) => b.name.localeCompare(a.name));
+    }
+
+else if (choix === "price-asc") {
+        plantsTries.sort((a, b) => a.price - b.price);
+    }
+
+else if (choix === "price-desc") {
+        plantsTries.sort((a, b) => b.price - a.price);
+    }
+    
+else if (choix === "quantity-asc") {
+        plantsTries.sort((a, b) => a.quantity - b.quantity);
+    }
+else if (choix === "quantity-desc") {
+        plantsTries.sort((a, b) => b.quantity - a.quantity);
+    }
+
+    afichierplant(plantsTries);
+}
+
+
 // declaration functions
 
 afichierplant(plants)
@@ -227,6 +258,7 @@ afichierstatistique(plants)
 //event listener
 
 document.getElementById("category-filter").addEventListener("click", filtercategories)
+document.getElementById("plant-sort").addEventListener("click", trierPlants)
 formajouter.addEventListener("submit",ajouterplants)
 
 btnajouterplant.addEventListener("click", ajoutercart)
