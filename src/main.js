@@ -1,29 +1,43 @@
-//select element
+//element 
 
 const reference = document.getElementById("references")
 const quantitytotal = document.getElementById("quantity-total")
 const valutotalstock = document.getElementById("valu-total")
 const divplants = document.getElementById("divplants")
+const btnajouterplant = document.getElementById("ajouter-plant")
+const divmodal = document.getElementById("divmodal")
+const formajouter = document.getElementById("form-ajouter")
+const formmodifier = document.getElementById("form-modifier")
+const modalmodifier = document.getElementById("divmodal-modifier")
+const serchinput = document.getElementById("serchinput")
+
 
 
 // variable
 
-const plants = await getdatajson()
-
-
+let plants = await getdatajson()
+let idplantselectionne;
 
 // functions
 
+function ajoutercart(){
+divmodal.classList.remove("hidden")
+}
+
 function afichierstatistique(data){
-    let stockvalue = data.reduce((total, data)=>{
-        return total += (data.quantity * data.price)
-    },0)
-    let contitytotal = data.reduce((total, data)=>{
-        return total += data.quantity
-    },0)
+
+    reference.textContent = ''
+    valutotalstock.textContent = ''
+    quantitytotal.textContent = ''
+
+    let stockvalue = data.reduce((total, data)=>{return total + data.quantity * data.price},0)
+    let contitytotal = data.reduce((total, data)=>{return total + data.quantity},0)
+
     valutotalstock.textContent = `${stockvalue} DH`
     quantitytotal.textContent = `${contitytotal}`
+    reference.textContent = data.length
 }
+
 function cartplant(data){
     const articleplant = document.createElement("article")
     articleplant.className = "flex-1 min-w-60 max-w-70 bg-gray-200 p-5 rounded-lg"
@@ -35,7 +49,7 @@ function cartplant(data){
     }
     const imageplant = document.createElement("img")
     imageplant.src = `${data.image}`
-    imageplant.className = "max-w-60 max-h-80 p-3"
+    imageplant.className = "w-full h-40 object-cover rounded-lg p-3"
     const divcontent = document.createElement("div")
     const name = document.createElement("h3")
     name.className = "font-bold text-lg"
@@ -52,10 +66,12 @@ function cartplant(data){
     const divbutton = document.createElement("div")
     divbutton.className = "flex flex-wrap gap-2"
     const buttonmodifier = document.createElement("button")
-    buttonmodifier.className = "flex-1 bg-green-100 text-green-700 py-2 rounded-md"
+    buttonmodifier.className = "flex-1 bg-green-500 text-white py-2 rounded-md"
+    buttonmodifier.dataset.btnmodifier = `${data.id}`
     buttonmodifier.textContent = "modifier"
     const buttonsuprimer = document.createElement("button")
-    buttonsuprimer.className = "flex-1 bg-red-100 text-green-700 py-2 rounded-md"
+    buttonsuprimer.className = "flex-1 bg-red-400 text-white py-2 rounded-md"
+    buttonsuprimer.dataset.btnsuprimer = `${data.id}`
     buttonsuprimer.textContent = "sumprimer"
     divbutton.append(buttonmodifier, buttonsuprimer)
     divcontent.append(name, scientificname, quantity, prixplant)
@@ -65,6 +81,7 @@ function cartplant(data){
 }
 
 function afichierplant(data){
+    divplants.textContent = ''
     data.forEach(data =>{
         cartplant(data)
     })
@@ -77,9 +94,157 @@ async function getdatajson(){
     
 }
 
+function ajouterplants(event){
+    event.preventDefault()
+    console.log(event.target)
+    //regex
+
+    const regexName = /^[a-zA-ZÀ-ÿ\s'-]+$/
+    const regexQuantity = /^\d+$/
+    const regexPrice = /^\d+(\.\d{1,2})?$/
+    const regexImage = /^https?:\/\/.+/
+
+    document.querySelectorAll(".error-message").forEach(error => {
+        error.textContent = ""
+    })
+
+    if (!regexName.test(formajouter.name.value)) {
+        document.getElementById("error-name").textContent = "Nom invalide"
+        return
+    }
+
+    if (!regexName.test(formajouter.scientificName.value)) {
+        document.getElementById("error-scientificName").textContent = "Nom scientifique invalide"
+        return
+    }
+
+    if (!regexQuantity.test(formajouter.quantity.value)) {
+        document.getElementById("error-quantity").textContent = "Quantité invalide"
+        return
+    }
+
+    if (!regexPrice.test(formajouter.price.value)) {
+        document.getElementById("error-price").textContent = "Prix invalide"
+        return
+    }
+
+    if (!regexImage.test(formajouter.urlimage.value)) {
+        document.getElementById("error-image").textContent = "URL image invalide"
+        return
+    }
+
+    let newplants = {
+        id: `plt-${Date.now()}`,
+        name: formajouter.name.value,
+        scientificName: formajouter.scientificName.value,
+        category: formajouter.category.value,
+        exposition: formajouter.exposition.value,
+        watering: formajouter.watering.value,
+        quantity: Number(formajouter.quantity.value),
+        price: Number(formajouter.price.value),
+        image: formajouter.urlimage.value
+    }
+    
+    let findplanet = plants.find(plant => plant.name === newplants.name)
+    
+    if(!(findplanet)){
+
+        plants.push(newplants)
+        afichierplant(plants)
+        afichierstatistique(plants)
+        divmodal.classList.add("hidden")
+        
+    }
+    
+}
+
+function plantssuprimer(event){
+
+    let idplant = event.target.dataset.btnsuprimer
+    
+    
+    plants = plants.filter(p=>p.id != idplant)
+    afichierplant(plants)
+    afichierstatistique(plants)
+}
 
 
-// functions
+function ouvrirModalModifier(event){
+
+    idplantselectionne = event.target.dataset.btnmodifier
+
+    const plant = plants.find(p => p.id === idplantselectionne)
+
+    modalmodifier.classList.remove("hidden")
+
+    formmodifier.elements.name.value = plant.name
+    formmodifier.elements.quantity.value = plant.quantity
+    formmodifier.elements.price.value = plant.price
+    formmodifier.elements.category.value = plant.category
+
+}
+
+
+function modifierPlant(event) {
+    event.preventDefault();
+
+    const plant = plants.find(p => p.id === idplantselectionne);
+
+    plant.name = formmodifier.elements.name.value;
+    plant.quantity = Number(formmodifier.elements.quantity.value);
+    plant.price = Number(formmodifier.elements.price.value);
+    plant.category = formmodifier.elements.category.value;
+
+    modalmodifier.classList.add("hidden");
+
+    afichierplant(plants);
+    afichierstatistique(plants);
+}
+
+function serching(event){
+    console.log(event.target.value)
+    let value = event.target.value.toLowerCase()
+    let plant = plants.filter(p=>p.name.toLowerCase().includes(value))
+    afichierplant(plant)
+    
+}
+
+
+function filtercategories(event){
+    let categoris = event.target.value
+    if(categoris === "all") return afichierplant(plants)
+    let  filterplant = plants.filter(p=>p.category === categoris)
+     afichierplant(filterplant)
+}
+
+
+// declaration functions
+
 afichierplant(plants)
-console.log(afichierstatistique(plants))
+afichierstatistique(plants)
+
+
+//event listener
+
+document.getElementById("category-filter").addEventListener("click", filtercategories)
+formajouter.addEventListener("submit",ajouterplants)
+
+btnajouterplant.addEventListener("click", ajoutercart)
+
+divplants.addEventListener("click", event=>{
+    
+    if(event.target.dataset.btnsuprimer){
+        plantssuprimer(event)
+    }
+
+    if(event.target.dataset.btnmodifier){
+        ouvrirModalModifier(event)
+    }
+    
+})
+formmodifier.addEventListener("submit", modifierPlant)
+
+serchinput.addEventListener("input", serching)
+
+
 
