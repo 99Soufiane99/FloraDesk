@@ -10,8 +10,8 @@ const formajouter = document.getElementById("form-ajouter")
 const formmodifier = document.getElementById("form-modifier")
 const modalmodifier = document.getElementById("divmodal-modifier")
 const serchinput = document.getElementById("serchinput")
-
-
+const wetherdiv = document.getElementById("wetherdiv")
+const message = document.getElementById("message")
 
 // variable
 
@@ -37,6 +37,7 @@ function afichierstatistique(data){
     quantitytotal.textContent = `${contitytotal}`
     reference.textContent = data.length
 }
+
 
 function cartplant(data){
     const articleplant = document.createElement("article")
@@ -81,10 +82,19 @@ function cartplant(data){
 }
 
 function afichierplant(data){
+
     divplants.textContent = ''
+
+    if (!data) {
+        divplants.textContent = "Aucune donnée disponible";
+        return;
+    }
+
     data.forEach(data =>{
         cartplant(data)
     })
+
+
 }
 
 async function getdatajson(){
@@ -96,7 +106,7 @@ async function getdatajson(){
 
 function ajouterplants(event){
     event.preventDefault()
-    console.log(event.target)
+
     //regex
 
     const regexName = /^[a-zA-ZÀ-ÿ\s'-]+$/
@@ -104,10 +114,11 @@ function ajouterplants(event){
     const regexPrice = /^\d+(\.\d{1,2})?$/
     const regexImage = /^https?:\/\/.+/
 
-    document.querySelectorAll(".error-message").forEach(error => {
-        error.textContent = ""
-    })
-
+    // formajouter.querySelectorAll("span").forEach(error => {
+    //     error.textContent = ""
+    //     console.log(error)
+    // })
+    
     if (!regexName.test(formajouter.name.value)) {
         document.getElementById("error-name").textContent = "Nom invalide"
         return
@@ -150,6 +161,7 @@ function ajouterplants(event){
     if(!(findplanet)){
 
         plants.push(newplants)
+        formajouter.reset();
         afichierplant(plants)
         afichierstatistique(plants)
         divmodal.classList.add("hidden")
@@ -161,11 +173,16 @@ function ajouterplants(event){
 function plantssuprimer(event){
 
     let idplant = event.target.dataset.btnsuprimer
-    
+
+    if(!confirm('Voulez-vous vraiment supprimer cette plante ?')){
+    return
+    }
     
     plants = plants.filter(p=>p.id != idplant)
+    afficherMessage("Plante supprimée avec succès")
     afichierplant(plants)
     afichierstatistique(plants)
+    
 }
 
 
@@ -186,11 +203,31 @@ function ouvrirModalModifier(event){
 
 
 function modifierPlant(event) {
+
     event.preventDefault();
+
+    const regexName = /^[a-zA-ZÀ-ÿ\s'-]+$/;
+    const regexQuantity = /^\d+$/;
+    const regexPrice = /^\d+(\.\d+)?$/;
 
     const plant = plants.find(p => p.id === idplantselectionne);
 
-    plant.name = formmodifier.elements.name.value;
+    if (!regexName.test(formmodifier.elements.name.value.trim())) {
+        document.getElementById("error-namemodifier").textContent = "Nom invalide";
+        return;
+    }
+
+    if (!regexQuantity.test(formmodifier.elements.quantity.value)) {
+        document.getElementById("error-quantitymodifier").textContent = "Quantité invalide";
+        return;
+    }
+
+    if (!regexPrice.test(formmodifier.elements.price.value)) {
+        document.getElementById("error-prixmodifier").textContent = "Prix invalide";
+        return;
+    }
+
+    plant.name = formmodifier.elements.name.value.trim();
     plant.quantity = Number(formmodifier.elements.quantity.value);
     plant.price = Number(formmodifier.elements.price.value);
     plant.category = formmodifier.elements.category.value;
@@ -199,12 +236,19 @@ function modifierPlant(event) {
 
     afichierplant(plants);
     afichierstatistique(plants);
+    afficherMessage("Plante modifiée avec succès");
 }
+
 
 function serching(event){
     console.log(event.target.value)
     let value = event.target.value.toLowerCase()
     let plant = plants.filter(p=>p.name.toLowerCase().includes(value))
+
+    if (plant.length === 0) {
+    divplants.textContent = "Aucun résultat trouvé";
+    return;
+    }
     afichierplant(plant)
     
 }
@@ -248,7 +292,50 @@ else if (choix === "quantity-desc") {
     afichierplant(plantsTries);
 }
 
+async function getgeo(event){
 
+    event.preventDefault()
+    let ville = wetherdiv.elements.ville.value
+
+    let geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${ville}&count=1&language=en&format=json`)
+    let data =await geo.json()
+    let dataa = await  data.results[0]
+    if(dataa.country === "Morocco"){
+    return dataa
+    }
+    else{
+        console.log("entre regient en maroc")
+    }
+    
+}
+
+async function meteo(event){
+
+    let geo = await getgeo(event)
+    let meteo = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${geo.latitude}&longitude=${geo.longitude}&current=temperature_2m,precipitation,wind_speed_10m`)
+    let data = await meteo.json()
+    document.getElementById("wether-information").textContent = ''
+    let paragraphe = document.createElement("p")
+    paragraphe.textContent = `Ville : ${geo.name}`;
+    let paragraphe2 = document.createElement("p")
+    paragraphe2.textContent = `Température : ${data.current.temperature_2m} ${data.current_units.temperature_2m}`
+    let wind = document.createElement("p")
+    wind.textContent = `Vent : ${data.current.wind_speed_10m} ${data.current_units.wind_speed_10m}`
+    let paragraphe3 = document.createElement("p")
+    paragraphe3.textContent = `Précipitations : ${data.current.precipitation} ${data.current_units.precipitation}`
+    document.getElementById("wether-information").append(paragraphe, paragraphe2, paragraphe3)
+    console.log(geo)
+    console.log(data)
+}
+
+function afficherMessage(text) {
+    message.textContent = text;
+    message.classList.remove("hidden");
+
+    setTimeout(() => {
+        message.classList.add("hidden");
+    }, 3000);
+}
 // declaration functions
 
 afichierplant(plants)
@@ -278,5 +365,14 @@ formmodifier.addEventListener("submit", modifierPlant)
 
 serchinput.addEventListener("input", serching)
 
+wetherdiv.addEventListener("submit", meteo)
 
+document.addEventListener("click", (event) => {
 
+    let action = event.target.dataset.annuler;
+
+    if (action === "annuler") {
+    divmodal.classList.add("hidden");
+    modalmodifier.classList.add("hidden");
+    }
+});
