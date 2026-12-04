@@ -356,9 +356,9 @@ afichierstatistique(plants)
 
 //event listener
 
-document.getElementById("category-filter").addEventListener("click", filtercategories)
-document.getElementById("plant-sort").addEventListener("click", trierPlants)
-formajouter.addEventListener("submit",ajouterplants)
+// document.getElementById("category-filter").addEventListener("click", filtercategories)
+// document.getElementById("plant-sort").addEventListener("click", trierPlants)
+// formajouter.addEventListener("submit",ajouterplants)
 
 btnajouterplant.addEventListener("click", ajoutercart)
 
@@ -380,14 +380,30 @@ serchinput.addEventListener("input", serching)
 wetherdiv.addEventListener("submit", meteo)
 
 document.addEventListener("click", (event) => {
-    console.log(event.target.id)
-    let action = event.target.dataset.annuler;
 
-    if (action === "annuler") {
+    let actionid = event.target.id
+    
+    console.log(event.target.id)
+    let actionannuler = event.target.dataset.annuler;
+
+    if (actionannuler === "annuler") {
         formajouter.querySelectorAll("span").forEach(error => error.textContent = '')
         formmodifier.querySelectorAll("span").forEach(error => error.textContent = '')
+
     divmodal.classList.add("hidden");
-    
     modalmodifier.classList.add("hidden");
+
+    }
+
+    if(actionid === "category-filter"){
+        filtercategories(event)
+    }
+
+    if(actionid === "plant-sort"){
+        trierPlants(event)
+    }
+
+    if(actionid === "ajouter-plant"){
+        ajoutercart(event)
     }
 });
