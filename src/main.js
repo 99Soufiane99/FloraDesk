@@ -360,32 +360,32 @@ afichierstatistique(plants)
 // document.getElementById("plant-sort").addEventListener("click", trierPlants)
 // formajouter.addEventListener("submit",ajouterplants)
 
-btnajouterplant.addEventListener("click", ajoutercart)
+// btnajouterplant.addEventListener("click", ajoutercart)
 
-divplants.addEventListener("click", event=>{
+// divplants.addEventListener("click", event=>{
     
-    if(event.target.dataset.btnsuprimer){
-        plantssuprimer(event)
-    }
+//     if(event.target.dataset.btnsuprimer){
+//         plantssuprimer(event)
+//     }
 
-    if(event.target.dataset.btnmodifier){
-        ouvrirModalModifier(event)
-    }
+//     if(event.target.dataset.btnmodifier){
+//         ouvrirModalModifier(event)
+//     }
     
-})
-formmodifier.addEventListener("submit", modifierPlant)
+// })
+// formmodifier.addEventListener("submit", modifierPlant)
 
+// wetherdiv.addEventListener("submit", meteo)
 serchinput.addEventListener("input", serching)
 
-wetherdiv.addEventListener("submit", meteo)
 
-document.addEventListener("click", (event) => {
+document.addEventListener("click", event => {
 
     let actionid = event.target.id
-    
-    console.log(event.target.id)
-    let actionannuler = event.target.dataset.annuler;
 
+    
+    let actionannuler = event.target.dataset.annuler;
+    
     if (actionannuler === "annuler") {
         formajouter.querySelectorAll("span").forEach(error => error.textContent = '')
         formmodifier.querySelectorAll("span").forEach(error => error.textContent = '')
@@ -406,4 +406,30 @@ document.addEventListener("click", (event) => {
     if(actionid === "ajouter-plant"){
         ajoutercart(event)
     }
+
+    if(event.target.dataset.btnsuprimer){
+        plantssuprimer(event)
+    }
+
+    if(event.target.dataset.btnmodifier){
+        ouvrirModalModifier(event)
+    }
+    
 });
+
+
+document.addEventListener("submit", event =>{
+
+    console.log(event.target.id)
+
+    if(event.target.id === "form-ajouter"){
+        ajouterplants(event)
+    }
+
+    if(event.target.id === "form-modifier"){
+        modifierPlant(event)
+    }
+    if(event.target.id === "wetherdiv"){
+        meteo(event)
+    }
+})
