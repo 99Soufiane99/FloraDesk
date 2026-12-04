@@ -13,6 +13,7 @@ const serchinput = document.getElementById("serchinput")
 const wetherdiv = document.getElementById("wetherdiv")
 const message = document.getElementById("message")
 
+
 // variable
 
 let plants = await getdatajson()
@@ -51,31 +52,44 @@ function cartplant(data){
     const imageplant = document.createElement("img")
     imageplant.src = `${data.image}`
     imageplant.className = "w-full h-40 object-cover rounded-lg p-3"
+
     const divcontent = document.createElement("div")
+
     const name = document.createElement("h3")
     name.className = "font-bold text-lg"
     name.textContent = data.name
+
     const scientificname = document.createElement("p")
     scientificname.className = "text-sm text-gray-500 mb-3"
     scientificname.textContent = data.scientificName
+
     const quantity = document.createElement("p")
     quantity.className = "text-sm mb-2"
     quantity.textContent = `Quantity : ${data.quantity}`
+
     const prixplant = document.createElement("p")
     prixplant.className = "text-sm mb-2"
     prixplant.textContent = `Prix : ${data.price} DH`
+
     const divbutton = document.createElement("div")
     divbutton.className = "flex flex-wrap gap-2"
+
     const buttonmodifier = document.createElement("button")
     buttonmodifier.className = "flex-1 bg-green-500 text-white py-2 rounded-md"
     buttonmodifier.dataset.btnmodifier = `${data.id}`
     buttonmodifier.textContent = "modifier"
+
     const buttonsuprimer = document.createElement("button")
     buttonsuprimer.className = "flex-1 bg-red-400 text-white py-2 rounded-md"
     buttonsuprimer.dataset.btnsuprimer = `${data.id}`
     buttonsuprimer.textContent = "sumprimer"
+
+    const categoris = document.createElement("p")
+    categoris.className = "text-sm mb-2"
+    categoris.textContent = `Categoris : ${data.category}`
+
     divbutton.append(buttonmodifier, buttonsuprimer)
-    divcontent.append(name, scientificname, quantity, prixplant)
+    divcontent.append(name, scientificname, quantity, categoris, prixplant)
     articleplant.append(spanplant, imageplant, divcontent, divbutton)
     divplants.append(articleplant)
 
@@ -107,17 +121,14 @@ async function getdatajson(){
 function ajouterplants(event){
     event.preventDefault()
 
+    
     //regex
 
     const regexName = /^[a-zA-ZÀ-ÿ\s'-]+$/
     const regexQuantity = /^\d+$/
     const regexPrice = /^\d+(\.\d{1,2})?$/
     const regexImage = /^https?:\/\/.+/
-
-    // formajouter.querySelectorAll("span").forEach(error => {
-    //     error.textContent = ""
-    //     console.log(error)
-    // })
+    
     
     if (!regexName.test(formajouter.name.value)) {
         document.getElementById("error-name").textContent = "Nom invalide"
@@ -320,10 +331,11 @@ async function meteo(event){
     let paragraphe2 = document.createElement("p")
     paragraphe2.textContent = `Température : ${data.current.temperature_2m} ${data.current_units.temperature_2m}`
     let wind = document.createElement("p")
-    wind.textContent = `Vent : ${data.current.wind_speed_10m} ${data.current_units.wind_speed_10m}`
+    wind.textContent = `vitesse du vent : ${data.current.wind_speed_10m} ${data.current_units.wind_speed_10m}`
     let paragraphe3 = document.createElement("p")
     paragraphe3.textContent = `Précipitations : ${data.current.precipitation} ${data.current_units.precipitation}`
-    document.getElementById("wether-information").append(paragraphe, paragraphe2, paragraphe3)
+
+    document.getElementById("wether-information").append(paragraphe, wind, paragraphe2, paragraphe3)
     console.log(geo)
     console.log(data)
 }
@@ -368,11 +380,14 @@ serchinput.addEventListener("input", serching)
 wetherdiv.addEventListener("submit", meteo)
 
 document.addEventListener("click", (event) => {
-
+    console.log(event.target.id)
     let action = event.target.dataset.annuler;
 
     if (action === "annuler") {
+        formajouter.querySelectorAll("span").forEach(error => error.textContent = '')
+        formmodifier.querySelectorAll("span").forEach(error => error.textContent = '')
     divmodal.classList.add("hidden");
+    
     modalmodifier.classList.add("hidden");
     }
 });
