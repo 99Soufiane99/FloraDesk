@@ -1,22 +1,23 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="./src/style.css">
     <title>Dashboard</title>
 </head>
+
 <body>
-<div id="message" class="hidden fixed top-5 right-5 bg-green-600 text-white px-5 py-3 rounded-lg shadow-lg">
-</div>
+    <div id="message" class="hidden fixed top-5 right-5 bg-green-600 text-white px-5 py-3 rounded-lg shadow-lg">
+    </div>
 
     <main class="max-w-6xl mx-auto p-4 sm:p-6">
-         <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5">
-    
-                <h1 class="text-2xl font-bold text-green-700">FloraDesk</h1>
-            
-                <span class="text-sm text-gray-500">TAbleau de bord</span>
+        <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5">
+
+            <h1 class="text-2xl font-bold text-green-700">FloraDesk</h1>
+
+            <span class="text-sm text-gray-500">TAbleau de bord</span>
         </header>
 
         <div class="flex flex-col lg:flex-row gap-5 mb-6">
@@ -51,17 +52,18 @@
 
                 <form id="wetherdiv" class="flex flex-wrap gap-3 mb-4">
 
-                    <input name="ville" type="text" placeholder="Ville..." class="flex-1 min-w-0 border border-gray-800 rounded-md p-2">
+                    <input name="ville" type="text" placeholder="Ville..."
+                        class="flex-1 min-w-0 border border-gray-800 rounded-md p-2">
 
                     <button type="submit" class="bg-green-700 text-white px-4 py-2 rounded-md">
                         Chercher
                     </button>
 
                 </form>
-                
+
                 <div class="mt-3 flex-wrap gap-x-5 gap-y-2 text-sm" id="wether-information">
-                    
-                    
+
+
                 </div>
             </section>
         </div>
@@ -73,7 +75,8 @@
             </div>
             <!--search-->
             <div class="flex flex-col sm:flex-row flex-wrap gap-3 mb-5">
-                <input id="serchinput" type="search" placeholder="chercher une plante..."  class="flex-1 min-w-0 border rounded-md p-2">
+                <input id="serchinput" type="search" placeholder="chercher une plante..."
+                    class="flex-1 min-w-0 border rounded-md p-2">
                 <select id="category-filter" class="w-full min-w-0 rounded-md border bg-white p-3 text-sm sm:w-auto">
                     <option value="all">Toutes les catégories</option>
                     <option value="Aromatique">Aromatique</option>
@@ -82,7 +85,7 @@
                     <option value="Succulente">Succulente</option>
                     <option value="Plante ornementale">Ornementale</option>
                 </select>
-                    
+
                 <select id="plant-sort" class="w-full min-w-0 rounded-md border bg-white p-3 text-sm sm:w-auto">
                     <option value="default">Tri par défaut</option>
                     <option value="name-asc">Nom (A-Z)</option>
@@ -92,124 +95,125 @@
                     <option value="quantity-asc">Quantité croissante</option>
                     <option value="quantity-desc">Quantité décroissante</option>
                 </select>
-                    
-                
+
+
             </div>
             <!--div plants-->
             <div class="flex flex-wrap justify-center sm:flex-row gap-4" id="divplants">
-                
+
                 <!--cart plant content-->
-                
+
             </div>
         </section>
     </main>
     <!--modal ajouter-->
     <div id="divmodal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
- 
-       <div class="bg-white w-full max-w-md rounded-lg p-5 max-h-[90vh] overflow-y-auto">
-                <h2 class="text-xl font-semibold mb-4">Ajouter une plante</h2>
 
-        <form class="flex flex-col gap-2" id="form-ajouter">
+        <div class="bg-white w-full max-w-md rounded-lg p-5 max-h-[90vh] overflow-y-auto">
+            <h2 class="text-xl font-semibold mb-4">Ajouter une plante</h2>
 
-        <label>Nom de la plante</label>
-        <input type="text" name="name" class="border rounded p-2">
-        <span id="error-name" class="text-red-600 text-sm"></span>
+            <form class="flex flex-col gap-2" id="form-ajouter">
 
-        <label>Nom scientifique</label>
-        <input type="text" name="scientificName" class="border rounded p-2">
-        <span id="error-scientificName" class="text-red-600 text-sm"></span>
+                <label>Nom de la plante</label>
+                <input type="text" name="name" class="border rounded p-2">
+                <span id="error-name" class="text-red-600 text-sm"></span>
 
-        <label>Catégorie</label>
-        <select name="category" class="rounded-md border bg-white p-3">
-            <option value="" disabled selected>Choisir une catégorie</option>
-            <option value="Aromatique">Aromatique</option>
-            <option value="Plante d'intérieur">Plante d'intérieur</option>
-            <option value="Arbre fruitier">Arbre fruitier</option>
-            <option value="Succulente">Succulente</option>
-            <option value="Ornementale">Ornementale</option>
-        </select>
+                <label>Nom scientifique</label>
+                <input type="text" name="scientificName" class="border rounded p-2">
+                <span id="error-scientificName" class="text-red-600 text-sm"></span>
 
-        <label>Watering</label>
-        <input type="text" name="watering" class="border rounded p-2">
+                <label>Catégorie</label>
+                <select name="category" class="rounded-md border bg-white p-3">
+                    <option value="" disabled selected>Choisir une catégorie</option>
+                    <option value="Aromatique">Aromatique</option>
+                    <option value="Plante d'intérieur">Plante d'intérieur</option>
+                    <option value="Arbre fruitier">Arbre fruitier</option>
+                    <option value="Succulente">Succulente</option>
+                    <option value="Ornementale">Ornementale</option>
+                </select>
 
-        <label>Exposition</label>
-        <input type="text" name="exposition" class="border rounded p-2">
+                <label>Watering</label>
+                <input type="text" name="watering" class="border rounded p-2">
 
-        <label>Quantité</label>
-        <input type="number" name="quantity" class="border rounded p-2">
-        <span id="error-quantity" class="text-red-600 text-sm"></span>
+                <label>Exposition</label>
+                <input type="text" name="exposition" class="border rounded p-2">
 
-        <label>Prix</label>
-        <input type="number" name="price" class="border rounded p-2">
-        <span id="error-price" class="text-red-600 text-sm"></span>
+                <label>Quantité</label>
+                <input type="number" name="quantity" class="border rounded p-2">
+                <span id="error-quantity" class="text-red-600 text-sm"></span>
 
-        <label>Image</label>
-        <input type="url" name="urlimage" class="border rounded p-2">
-        <span id="error-image" class="text-red-600 text-sm"></span>
+                <label>Prix</label>
+                <input type="number" name="price" class="border rounded p-2">
+                <span id="error-price" class="text-red-600 text-sm"></span>
 
-        <div class="flex justify-end gap-2 mt-3">
-            <button type="button" class="bg-gray-200 px-4 py-2 rounded" data-annuler="annuler">
-                Annuler
-            </button>
+                <label>Image</label>
+                <input type="url" name="urlimage" class="border rounded p-2">
+                <span id="error-image" class="text-red-600 text-sm"></span>
 
-            <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded">
-                Ajouter
-            </button>
+                <div class="flex justify-end gap-2 mt-3">
+                    <button type="button" class="bg-gray-200 px-4 py-2 rounded" data-annuler="annuler">
+                        Annuler
+                    </button>
+
+                    <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded">
+                        Ajouter
+                    </button>
+                </div>
+
+            </form>
         </div>
-
-    </form>
-       </div>
-</div>
+    </div>
 
 
     <!--Modal modifier-->
     <div id="divmodal-modifier" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
 
-    <div class="bg-white w-full max-w-md rounded-lg p-5">
+        <div class="bg-white w-full max-w-md rounded-lg p-5">
 
-        <h2 class="text-xl font-semibold mb-4">Modifier une plante</h2>
+            <h2 class="text-xl font-semibold mb-4">Modifier une plante</h2>
 
-        <form id="form-modifier" class="flex flex-col gap-2">
+            <form id="form-modifier" class="flex flex-col gap-2">
 
-            <label>Nom de la plante</label>
-            <input type="text" name="name" class="border rounded p-2">
-            <span id="error-namemodifier" class="text-red-600 text-sm"></span>
+                <label>Nom de la plante</label>
+                <input type="text" name="name" class="border rounded p-2">
+                <span id="error-namemodifier" class="text-red-600 text-sm"></span>
 
-            <label>Quantité</label>
-            <input type="number" name="quantity" class="border rounded p-2">
-            <span id="error-quantitymodifier" class="text-red-600 text-sm"></span>
+                <label>Quantité</label>
+                <input type="number" name="quantity" class="border rounded p-2">
+                <span id="error-quantitymodifier" class="text-red-600 text-sm"></span>
 
-            <label>Prix</label>
-            <input type="number" name="price" class="border rounded p-2">
-            <span id="error-prixmodifier" class="text-red-600 text-sm"></span>
+                <label>Prix</label>
+                <input type="number" name="price" class="border rounded p-2">
+                <span id="error-prixmodifier" class="text-red-600 text-sm"></span>
 
-            <label>Catégorie</label>
+                <label>Catégorie</label>
 
-            <select name="category" class="border rounded p-2">
-                <option value="">Choisir une catégorie</option>
-                <option value="Aromatique">Aromatique</option>
-                <option value="Plante d'intérieur">Plante d'intérieur</option>
-                <option value="Arbre fruitier">Arbre fruitier</option>
-                <option value="Succulente">Succulente</option>
-                <option value="Plante ornementale">Ornementale</option>
-            </select>
+                <select name="category" class="border rounded p-2">
+                    <option value="">Choisir une catégorie</option>
+                    <option value="Aromatique">Aromatique</option>
+                    <option value="Plante d'intérieur">Plante d'intérieur</option>
+                    <option value="Arbre fruitier">Arbre fruitier</option>
+                    <option value="Succulente">Succulente</option>
+                    <option value="Plante ornementale">Ornementale</option>
+                </select>
 
-            <div class="flex justify-end gap-2 mt-3">
-                <button type="button" class="bg-gray-200 px-4 py-2 rounded" data-annuler="annuler">
-                    Annuler
-                </button>
+                <div class="flex justify-end gap-2 mt-3">
+                    <button type="button" class="bg-gray-200 px-4 py-2 rounded" data-annuler="annuler">
+                        Annuler
+                    </button>
 
-                <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded">
-                    Modifier
-                </button>
-            </div>
+                    <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded">
+                        Modifier
+                    </button>
+                </div>
 
-        </form>
+            </form>
 
+        </div>
     </div>
-</div>
 
 
-<script type="module" src="./src/main.js"></script>
+    <script type="module" src="./src/main.js"></script>
 </body>
+
 </html>
