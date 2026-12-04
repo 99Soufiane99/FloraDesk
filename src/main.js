@@ -4,15 +4,13 @@ const reference = document.getElementById("references")
 const quantitytotal = document.getElementById("quantity-total")
 const valutotalstock = document.getElementById("valu-total")
 const divplants = document.getElementById("divplants")
-const btnajouterplant = document.getElementById("ajouter-plant")
 const divmodal = document.getElementById("divmodal")
 const formajouter = document.getElementById("form-ajouter")
 const formmodifier = document.getElementById("form-modifier")
 const modalmodifier = document.getElementById("divmodal-modifier")
 const serchinput = document.getElementById("serchinput")
-const wetherdiv = document.getElementById("wetherdiv")
 const message = document.getElementById("message")
-
+const wetherinformation = document.getElementById("wether-information")
 
 // variable
 
@@ -21,9 +19,6 @@ let idplantselectionne;
 
 // functions
 
-function ajoutercart(){
-divmodal.classList.remove("hidden")
-}
 
 function afichierstatistique(data){
 
@@ -41,6 +36,7 @@ function afichierstatistique(data){
 
 
 function cartplant(data){
+
     const articleplant = document.createElement("article")
     articleplant.className = "flex-1 min-w-60 max-w-70 bg-gray-200 p-5 rounded-lg"
     const spanplant = document.createElement("span")
@@ -252,6 +248,7 @@ function modifierPlant(event) {
 
 
 function serching(event){
+
     console.log(event.target.value)
     let value = event.target.value.toLowerCase()
     let plant = plants.filter(p=>p.name.toLowerCase().includes(value))
@@ -306,26 +303,44 @@ else if (choix === "quantity-desc") {
 async function getgeo(event){
 
     event.preventDefault()
+    try{
     let ville = wetherdiv.elements.ville.value
-
+    
     let geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${ville}&count=1&language=en&format=json`)
-    let data =await geo.json()
-    let dataa = await  data.results[0]
-    if(dataa.country === "Morocco"){
+    if(!geo.ok){
+        throw new Error("erreur de la recherche de la ville")
+    }
+    let data = await geo.json()
+    if(!data.results || data.results.length === 0){
+        throw new Error("Aucune ville trouve")
+    }
+    let dataa = data.results[0]
+    if(dataa.country != "Morocco"){
+        throw new error("entrer une ville au maroc")
+    }
     return dataa
     }
-    else{
-        console.log("entre regient en maroc")
+    catch(error){
+        console.log(error.message)
     }
+    
     
 }
 
 async function meteo(event){
 
-    let geo = await getgeo(event)
-    let meteo = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${geo.latitude}&longitude=${geo.longitude}&current=temperature_2m,precipitation,wind_speed_10m`)
-    let data = await meteo.json()
-    document.getElementById("wether-information").textContent = ''
+    wetherinformation.textContent = ''
+    let loader = document.createElement("div")
+    loader.className = "h-6 w-6 animate-spin rounded-full border-4 border-gray-300 border-t-green-700"
+    wetherinformation.append(loader)
+    try{
+        let geo = await getgeo(event)
+        let meteo = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${geo.latitude}&longitude=${geo.longitude}&current=temperature_2m,precipitation,wind_speed_10m`)
+        if(!meteo.ok){
+            throw new Error("erreur de la meteo")
+        }
+        let data = await meteo.json()
+    wetherinformation.textContent = ''
     let paragraphe = document.createElement("p")
     paragraphe.textContent = `Ville : ${geo.name}`;
     let paragraphe2 = document.createElement("p")
@@ -335,9 +350,14 @@ async function meteo(event){
     let paragraphe3 = document.createElement("p")
     paragraphe3.textContent = `Précipitations : ${data.current.precipitation} ${data.current_units.precipitation}`
 
-    document.getElementById("wether-information").append(paragraphe, wind, paragraphe2, paragraphe3)
-    console.log(geo)
-    console.log(data)
+    wetherinformation.append(paragraphe, wind, paragraphe2, paragraphe3)
+    }
+    catch(error){
+        wetherinformation.textContent = ''
+        let paragraph = document.createElement("p")
+        paragraph.textContent = "Aucune ville trouvée"
+        wetherinformation.append(paragraph)
+    }
 }
 
 function afficherMessage(text) {
@@ -356,28 +376,8 @@ afichierstatistique(plants)
 
 //event listener
 
-// document.getElementById("category-filter").addEventListener("click", filtercategories)
-// document.getElementById("plant-sort").addEventListener("click", trierPlants)
-// formajouter.addEventListener("submit",ajouterplants)
 
-// btnajouterplant.addEventListener("click", ajoutercart)
-
-// divplants.addEventListener("click", event=>{
-    
-//     if(event.target.dataset.btnsuprimer){
-//         plantssuprimer(event)
-//     }
-
-//     if(event.target.dataset.btnmodifier){
-//         ouvrirModalModifier(event)
-//     }
-    
-// })
-// formmodifier.addEventListener("submit", modifierPlant)
-
-// wetherdiv.addEventListener("submit", meteo)
 serchinput.addEventListener("input", serching)
-
 
 document.addEventListener("click", event => {
 
@@ -404,7 +404,8 @@ document.addEventListener("click", event => {
     }
 
     if(actionid === "ajouter-plant"){
-        ajoutercart(event)
+        console.log(actionid)
+        divmodal.classList.remove("hidden")
     }
 
     if(event.target.dataset.btnsuprimer){
@@ -417,10 +418,8 @@ document.addEventListener("click", event => {
     
 });
 
-
 document.addEventListener("submit", event =>{
 
-    console.log(event.target.id)
 
     if(event.target.id === "form-ajouter"){
         ajouterplants(event)
@@ -433,3 +432,4 @@ document.addEventListener("submit", event =>{
         meteo(event)
     }
 })
+
