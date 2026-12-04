@@ -1,4 +1,4 @@
-//element 
+//element HTML
 
 const reference = document.getElementById("references")
 const quantitytotal = document.getElementById("quantity-total")
@@ -12,13 +12,12 @@ const serchinput = document.getElementById("serchinput")
 const message = document.getElementById("message")
 const wetherinformation = document.getElementById("wether-information")
 
-// variable
+// variables
 
 let plants = await getdatajson()
 let idplantselectionne;
 
-// functions
-
+// affichages
 
 function afichierstatistique(data){
 
@@ -34,6 +33,21 @@ function afichierstatistique(data){
     reference.textContent = data.length
 }
 
+function afichierplant(data){
+
+    divplants.textContent = ''
+
+    if (!data) {
+        divplants.textContent = "Aucune donnée disponible";
+        return;
+    }
+
+    data.forEach(data =>{
+        cartplant(data)
+    })
+
+
+}
 
 function cartplant(data){
 
@@ -91,28 +105,15 @@ function cartplant(data){
 
 }
 
-function afichierplant(data){
-
-    divplants.textContent = ''
-
-    if (!data) {
-        divplants.textContent = "Aucune donnée disponible";
-        return;
-    }
-
-    data.forEach(data =>{
-        cartplant(data)
-    })
-
-
-}
-
 async function getdatajson(){
     const response = await fetch("./plants.json")
     const data = await response.json()
     return data.plants
     
 }
+
+
+// Ajouter plante
 
 function ajouterplants(event){
     event.preventDefault()
@@ -177,6 +178,8 @@ function ajouterplants(event){
     
 }
 
+
+// supprimer plante
 function plantssuprimer(event){
 
     let idplant = event.target.dataset.btnsuprimer
@@ -193,6 +196,7 @@ function plantssuprimer(event){
 }
 
 
+// modifier plante
 function ouvrirModalModifier(event){
 
     idplantselectionne = event.target.dataset.btnmodifier
@@ -207,7 +211,6 @@ function ouvrirModalModifier(event){
     formmodifier.elements.category.value = plant.category
 
 }
-
 
 function modifierPlant(event) {
 
@@ -247,6 +250,7 @@ function modifierPlant(event) {
 }
 
 
+// recherche, filter, tri
 function serching(event){
 
     console.log(event.target.value)
@@ -261,14 +265,12 @@ function serching(event){
     
 }
 
-
 function filtercategories(event){
     let categoris = event.target.value
     if(categoris === "all") return afichierplant(plants)
     let  filterplant = plants.filter(p=>p.category === categoris)
      afichierplant(filterplant)
 }
-
 
 function trierPlants(event) {
 
@@ -300,13 +302,15 @@ else if (choix === "quantity-desc") {
     afichierplant(plantsTries);
 }
 
-async function getgeo(event){
+
+// afichermeteo
+async function getgeolocation(event){
 
     event.preventDefault()
     try{
     let ville = wetherdiv.elements.ville.value
-    
-    let geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${ville}&count=1&language=en&format=json`)
+    console.log(ville)
+    let geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${ville}&count=10&language=en&format=json`)
     if(!geo.ok){
         throw new Error("erreur de la recherche de la ville")
     }
@@ -327,19 +331,19 @@ async function getgeo(event){
     
 }
 
-async function meteo(event){
+async function afichermeteo(event){
 
     wetherinformation.textContent = ''
     let loader = document.createElement("div")
     loader.className = "h-6 w-6 animate-spin rounded-full border-4 border-gray-300 border-t-green-700"
     wetherinformation.append(loader)
     try{
-        let geo = await getgeo(event)
-        let meteo = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${geo.latitude}&longitude=${geo.longitude}&current=temperature_2m,precipitation,wind_speed_10m`)
-        if(!meteo.ok){
-            throw new Error("erreur de la meteo")
+        let geo = await getgeolocation(event)
+        let afichermeteo = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${geo.latitude}&longitude=${geo.longitude}&current=temperature_2m,precipitation,apparent_temperature,wind_speed_10m`)
+        if(!afichermeteo.ok){
+            throw new Error("erreur de la afichermeteo")
         }
-        let data = await meteo.json()
+        let data = await afichermeteo.json()
     wetherinformation.textContent = ''
     let paragraphe = document.createElement("p")
     paragraphe.textContent = `Ville : ${geo.name}`;
@@ -360,6 +364,8 @@ async function meteo(event){
     }
 }
 
+
+// message confirmation
 function afficherMessage(text) {
     message.textContent = text;
     message.classList.remove("hidden");
@@ -368,21 +374,20 @@ function afficherMessage(text) {
         message.classList.add("hidden");
     }, 3000);
 }
-// declaration functions
 
+
+// declaration afichage
 afichierplant(plants)
 afichierstatistique(plants)
 
 
 //event listener
-
-
 serchinput.addEventListener("input", serching)
 
 document.addEventListener("click", event => {
 
+    
     let actionid = event.target.id
-
     
     let actionannuler = event.target.dataset.annuler;
     
@@ -420,7 +425,6 @@ document.addEventListener("click", event => {
 
 document.addEventListener("submit", event =>{
 
-
     if(event.target.id === "form-ajouter"){
         ajouterplants(event)
     }
@@ -429,7 +433,7 @@ document.addEventListener("submit", event =>{
         modifierPlant(event)
     }
     if(event.target.id === "wetherdiv"){
-        meteo(event)
+        afichermeteo(event)
     }
 })
 
