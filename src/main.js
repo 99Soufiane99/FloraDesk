@@ -11,7 +11,7 @@ const modalmodifier = document.getElementById("divmodal-modifier");
 const serchinput = document.getElementById("serchinput");
 const message = document.getElementById("message");
 const wetherinformation = document.getElementById("wether-information");
-
+const wetherdiv = document.getElementById("wetherdiv");
 // variables
 
 let plants = await getdatajson();
@@ -20,15 +20,12 @@ let idplantselectionne;
 // affichages
 
 function afichierstatistique(data) {
-  reference.textContent = "";
-  valutotalstock.textContent = "";
-  quantitytotal.textContent = "";
 
-  let stockvalue = data.reduce((total, data) => {
-    return total + data.quantity * data.price;
+  let stockvalue = data.reduce((total, plant) => {
+    return total + plant.quantity * plant.price;
   }, 0);
-  let contitytotal = data.reduce((total, data) => {
-    return total + data.quantity;
+  let contitytotal = data.reduce((total, plant) => {
+    return total + plant.quantity;
   }, 0);
 
   valutotalstock.textContent = `${stockvalue} DH`;
@@ -39,13 +36,13 @@ function afichierstatistique(data) {
 function afichierplant(data) {
   divplants.textContent = "";
 
-  if (!data) {
+  if (!data || data.length === 0) {
     divplants.textContent = "Aucune donnée disponible";
     return;
   }
 
-  data.forEach((data) => {
-    cartplant(data);
+  data.forEach((plant) => {
+    cartplant(plant);
   });
 }
 
@@ -104,9 +101,19 @@ function cartplant(data) {
 }
 
 async function getdatajson() {
-  const response = await fetch("./plants.json");
-  const data = await response.json();
-  return data.plants;
+  
+  try{
+    const response = await fetch("./plants.json")
+    if(!response.ok){
+      throw new Error("Erreur de chargement")
+    }
+    const data = await  response.json()
+    return data.plants
+  }
+  catch(error){
+    console.error(error.message)
+    
+  }
 }
 
 // Ajouter plante
@@ -114,51 +121,57 @@ async function getdatajson() {
 function ajouterplants(event) {
   event.preventDefault();
 
-  formajouter.querySelectorAll("span").forEach((error) => (error.textContent = ""))
-  //regex
+  formajouter.querySelectorAll("span").forEach((error) => (error.textContent = ""));
 
+  //regex
   const regexName = /^[a-zA-ZÀ-ÿ\s'-]+$/;
   const regexQuantity = /^\d+$/;
   const regexPrice = /^\d+(\.\d{1,2})?$/;
   const regexImage = /^https?:\/\/.+/;
 
+  let isvalid = true;
   if (!regexName.test(formajouter.name.value)) {
     document.getElementById("error-name").textContent = "Nom invalide";
-    return;
+    isvalid = false;
   }
   // if (!regexName.test(formajouter.))
   if (!regexName.test(formajouter.scientificName.value)) {
     document.getElementById("error-scientificName").textContent =
       "Nom scientifique invalide";
-    return;
+    isvalid = false;
   }
   if (!regexName.test(formajouter.watering.value)) {
-    document.getElementById("error-watering").textContent = "watering invalide"
-    return
+    document.getElementById("error-watering").textContent = "watering invalide";
+    isvalid = false;
   }
 
   if (!regexName.test(formajouter.exposition.value)) {
-    document.getElementById("error-exposition").textContent = "exposition invalide"
+    document.getElementById("error-exposition").textContent = "exposition invalide";
+    isvalid = false;
+  }
+
+  if(!formajouter.category.value){
+    document.getElementById("error-category").textContent = "choisire une categorie"
+    isvalid = false;
   }
 
   if (!regexQuantity.test(formajouter.quantity.value)) {
     document.getElementById("error-quantity").textContent = "Quantité invalide";
-    return;
+    isvalid = false;
   }
 
   if (!regexPrice.test(formajouter.price.value)) {
     document.getElementById("error-price").textContent = "Prix invalide";
-    return;
+    isvalid = false;
   }
 
   if (!regexImage.test(formajouter.urlimage.value)) {
     document.getElementById("error-image").textContent = "URL image invalide";
-    return;
+    isvalid = false;
   }
+    if(!isvalid) return;
 
-
-
-  let newplants = {
+  let newplant = {
     id: `plt-${Date.now()}`,
     name: formajouter.name.value,
     scientificName: formajouter.scientificName.value,
@@ -170,20 +183,22 @@ function ajouterplants(event) {
     image: formajouter.urlimage.value,
   };
 
-  let findplanet = plants.find((plant) => plant.name === newplants.name);
+  let existplanet = plants.find((plant) => plant.name.toLowerCase() === newplant.name.toLowerCase());
 
-  if (!findplanet) {
-    plants.push(newplants);
+  if (!existplanet) {
+    plants.push(newplant);
     formajouter.reset();
     afichierplant(plants);
     afichierstatistique(plants);
+    afficherMessage("Plante ajouter avec succès")
     divmodal.classList.add("hidden");
   }
 }
 
 // supprimer plante
 function plantssuprimer(event) {
-  let idplant = event.target.dataset.btnsuprimer;
+  let button = event.target.closest("[data-btnsuprimer]")
+  let idplant = button.dataset.btnsuprimer;
 
   if (!confirm("Voulez-vous vraiment supprimer cette plante ?")) {
     return;
@@ -197,8 +212,10 @@ function plantssuprimer(event) {
 
 // modifier plante
 function ouvrirModalModifier(event) {
-  idplantselectionne = event.target.dataset.btnmodifier;
-
+  let button = event.target.closest("[data-btnmodifier]")
+  
+  if(!button) return;
+  idplantselectionne = button.dataset.btnmodifier;
   const plant = plants.find((p) => p.id === idplantselectionne);
 
   modalmodifier.classList.remove("hidden");
@@ -216,25 +233,35 @@ function modifierPlant(event) {
   const regexQuantity = /^\d+$/;
   const regexPrice = /^\d+(\.\d+)?$/;
 
-  formmodifier.querySelectorAll("span").forEach((error) => (error.textContent = ""))
+  formmodifier.querySelectorAll("span").forEach((error) => (error.textContent = ""));
 
   const plant = plants.find((p) => p.id === idplantselectionne);
-
+  if(!plant){
+    afficherMessage("Plante introuvable")
+    modalmodifier.classList.add("hidden")
+  }
+  let isvalid = true;
   if (!regexName.test(formmodifier.elements.name.value.trim())) {
     document.getElementById("error-namemodifier").textContent = "Nom invalide";
-    return;
+    isvalid = false;
   }
 
   if (!regexQuantity.test(formmodifier.elements.quantity.value)) {
     document.getElementById("error-quantitymodifier").textContent =
       "Quantité invalide";
-    return;
+    isvalid = false;
   }
 
   if (!regexPrice.test(formmodifier.elements.price.value)) {
     document.getElementById("error-prixmodifier").textContent = "Prix invalide";
-    return;
+    isvalid = false;
   }
+
+   if(!formmodifier.elements.category.value){
+    document.getElementById("error-category-modifier").textContent = "choisire une categorie"
+    isvalid = false
+  }
+  if(!isvalid) return;
 
   plant.name = formmodifier.elements.name.value.trim();
   plant.quantity = Number(formmodifier.elements.quantity.value);
@@ -250,13 +277,11 @@ function modifierPlant(event) {
 
 // recherche, filter, tri
 function serching(event) {
-  console.log(event.target.value);
   let value = event.target.value.toLowerCase();
-  let plant = plants.filter((p) => p.name.toLowerCase().includes(value));
+  let filtered = plants.filter((p) => p.name.toLowerCase().includes(value));
 
-  if (plant.length === 0) {
-    divplants.textContent = "Aucun résultat trouvé";
-    return;
+  if (filtered.length === 0) {
+    afichierplant(filtered)
   }
   afichierplant(plant);
 }
@@ -289,14 +314,9 @@ function trierPlants(event) {
 }
 
 // afichermeteo
-async function getgeolocation(event) {
-  event.preventDefault();
-  try {
-    let ville = wetherdiv.elements.ville.value;
-    console.log(ville);
-    let geo = await fetch(
-      `https://geocoding-api.open-meteo.com/v1/search?name=${ville}&count=10&language=en&format=json`,
-    );
+async function getgeolocation(ville) {
+
+    let geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${ville}&count=10&language=en&format=json`,);
     if (!geo.ok) {
       throw new Error("erreur de la recherche de la ville");
     }
@@ -306,44 +326,60 @@ async function getgeolocation(event) {
     }
     let dataa = data.results[0];
     if (dataa.country != "Morocco") {
-      throw new error("entrer une ville au maroc");
+      throw new Error("entrer une ville au maroc");
     }
     return dataa;
-  } catch (error) {
-    console.log(error.message);
-  }
+
 }
 
 async function afichermeteo(event) {
+  event.preventDefault();
   wetherinformation.textContent = "";
   let loader = document.createElement("div");
-  loader.className =
-    "h-6 w-6 animate-spin rounded-full border-4 border-gray-300 border-t-green-700";
+  loader.className ="h-6 w-6 animate-spin rounded-full border-4 border-gray-300 border-t-green-700";
   wetherinformation.append(loader);
   try {
-    let geo = await getgeolocation(event);
-    let afichermeteo = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${geo.latitude}&longitude=${geo.longitude}&current=temperature_2m,precipitation,apparent_temperature,wind_speed_10m`,
-    );
-    if (!afichermeteo.ok) {
-      throw new Error("erreur de la afichermeteo");
+    let ville = wetherdiv.elements.ville.value
+    let geo = await getgeolocation(ville);
+    let wetherresponse = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${geo.latitude}&longitude=${geo.longitude}&current=temperature_2m,precipitation,apparent_temperature,wind_speed_10m`,);
+    
+    if (!wetherresponse.ok) {
+      throw new Error("erreur de connection");
     }
-    let data = await afichermeteo.json();
+    let data = await wetherresponse.json();
+
+    let temperature = data.current.temperature_2m;
+    let precipitation = data.current.precipitation;
+    let windd = data.current.wind_speed_10m;
+        let conseil = "";
+
+    if (precipitation > 0) {
+      conseil = "Risque de pluie : réduire l'arrosage extérieur";
+    } else if (temperature >= 35) {
+      conseil = "Forte chaleur : surveiller l'hydratation des plantes";
+    } else if (windd >= 30) {
+      conseil = "Vent fort : protéger les plantes sensibles";
+    } else {
+      conseil = "Conditions normales : conserver l'entretien habituel";
+    }
+
     wetherinformation.textContent = "";
     let paragraphe = document.createElement("p");
     paragraphe.textContent = `Ville : ${geo.name}`;
     let paragraphe2 = document.createElement("p");
-    paragraphe2.textContent = `Température : ${data.current.temperature_2m} ${data.current_units.temperature_2m}`;
+    paragraphe2.textContent = `Température : ${temperature} ${data.current_units.temperature_2m}`;
     let wind = document.createElement("p");
-    wind.textContent = `vitesse du vent : ${data.current.wind_speed_10m} ${data.current_units.wind_speed_10m}`;
+    wind.textContent = `vitesse du vent : ${windd} ${data.current_units.wind_speed_10m}`;
     let paragraphe3 = document.createElement("p");
-    paragraphe3.textContent = `Précipitations : ${data.current.precipitation} ${data.current_units.precipitation}`;
+    paragraphe3.textContent = `Précipitations : ${precipitation} ${data.current_units.precipitation}`;
+    let paragraphe4 = document.createElement("p")
+    paragraphe4.textContent = `Conseil d'entretien : ${conseil}`
 
-    wetherinformation.append(paragraphe, wind, paragraphe2, paragraphe3);
+    wetherinformation.append(paragraphe, wind, paragraphe2, paragraphe3, paragraphe4);
   } catch (error) {
     wetherinformation.textContent = "";
     let paragraph = document.createElement("p");
-    paragraph.textContent = "Aucune ville trouvée";
+    paragraph.textContent = error.message;
     wetherinformation.append(paragraph);
   }
 }
@@ -372,6 +408,7 @@ document.addEventListener("click", (event) => {
 
   if (actionannuler === "annuler") {
     formajouter.querySelectorAll("span").forEach((error) => (error.textContent = ""));
+    
     formmodifier.querySelectorAll("span").forEach((error) => (error.textContent = ""));
 
     divmodal.classList.add("hidden");
@@ -387,15 +424,14 @@ document.addEventListener("click", (event) => {
   }
 
   if (actionid === "ajouter-plant") {
-    console.log(actionid);
     divmodal.classList.remove("hidden");
   }
 
-  if (event.target.dataset.btnsuprimer) {
+  if (event.target.closest("[data-btnsuprimer]")) {
     plantssuprimer(event);
   }
 
-  if (event.target.dataset.btnmodifier) {
+  if (event.target.closest("[data-btnmodifier]")) {
     ouvrirModalModifier(event);
   }
 });

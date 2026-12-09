@@ -1,4 +1,4 @@
-# FloraDesk 🌱
+# FloraDesk
 
 FloraDesk est une application web permettant de gérer les plantes d'une pépinière.
 
